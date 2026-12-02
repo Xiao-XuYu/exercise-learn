@@ -237,7 +237,7 @@ ${c.trim()}`),d}function L(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500
         else if (c.nodeType === 1 && c.tagName !== 'UL') text += c.textContent;
       }
       text = text.replace(/\\s+/g, ' ').trim();
-      var node = { id: ++uid, t: text, d: depth, c: [], hidden: false };
+      var node = { id: ++uid, t: text, d: depth, c: [], hidden: false, collapsed: false };
       if (sub && depth < 4) node.c = parseUl(sub, depth + 1);
       if (node.t) out.push(node);
       else if (node.c.length) { node.t = '…'; out.push(node); }
@@ -394,7 +394,7 @@ ${c.trim()}`),d}function L(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500
       pm.setAttribute('x', n._w - 12); pm.setAttribute('y', 16.5);
       pm.setAttribute('font-size', 12); pm.setAttribute('text-anchor', 'middle');
       pm.setAttribute('fill', '#ffffff');
-      pm.textContent = n.hidden ? '+' : '−';
+      pm.textContent = n.collapsed ? '+' : '−';
       g.appendChild(pm);
       var me = n;
       g.addEventListener('click', function(ev) {
@@ -430,13 +430,15 @@ ${c.trim()}`),d}function L(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500
   }
   function drawAll() { grp.innerHTML = ''; drawSub(root, true); }
   function toggleSub(n) {
-    n.hidden = !n.hidden;
-    var v = n.hidden;
-    (function setHidden(m) {
-      for (var i = 0; i < m.c.length; i++) { m.c[i].hidden = v; setHidden(m.c[i]); }
-    })(n);
+    n.collapsed = !n.collapsed;
+    applyHidden(root, false);
     relayout();
     drawAll();
+  }
+  // hidden = 祖先链上有 collapsed 节点；自身收起只折叠子树，节点保持可见可再点开
+  function applyHidden(m, ancHid) {
+    m.hidden = ancHid;
+    for (var i = 0; i < m.c.length; i++) applyHidden(m.c[i], ancHid || m.collapsed);
   }
 
   /* ---------- 5. 缩放 / 平移 / 双指捏合 ---------- */
