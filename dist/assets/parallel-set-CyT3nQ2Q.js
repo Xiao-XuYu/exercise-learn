@@ -15,7 +15,7 @@ import{n as e}from"./i18n-zEGCaTl9.js";import{t}from"./preload-helper-HclGiUj8.j
 【必须】第一个字符必须是 <（建议以 <!doctype html> 开头），最后一个字符必须是 >。
 【必须】所有 CSS 与 JS 必须 inline 在 <style>/<script> 标签内，不允许任何外部依赖（CDN、字体、图片 URL 都不行；emoji 可用）。
 【必须】不使用 alert/confirm/prompt；不弹窗、不跳转、不访问 location/document.cookie/localStorage。
-【必须】移动端友好：响应式布局 + 不依赖鼠标 hover 的关键交互。
+【必须】移动端友好：<head> 里必须带 <meta name="viewport" content="width=device-width, initial-scale=1">，CSS 里必须重置 html,body{margin:0;padding:0}，内容铺满视口不出现四周白边/横向滚动，关键交互不依赖鼠标 hover。
 【必须】首次输出必须是 <!doctype html>，避免任何前缀空白或注释。`,j=`
 【必须】HTML 文档输出完毕后，必须紧跟一段 HTML 注释包裹的纯文本素材，供后续生成测试题使用。格式：
 <!--CARD_PLAINTEXT_START-->
