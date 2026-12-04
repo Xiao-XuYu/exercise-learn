@@ -5,29 +5,29 @@ import{n as e}from"./i18n-zEGCaTl9.js";import{t}from"./preload-helper-HclGiUj8.j
 `)}\n`:``,`# 任务`,`把上面的素材整理成一页 HTML 讲解页的 Markdown 草稿。只输出草稿本身。`,t.customInstruction?.trim()?`\n# 用户自定义规则（最高优先级，必须严格遵守）\n${t.customInstruction.trim()}\n`:``].filter(e=>e!==``).join(`
 `)}async function w(t,n,i){let a=i.progressBase??.2,o=i.progressSpan??.6,s=0,c=!0;return(await r.chatCompletion({stream:!0,_module:`learningCardContent`,messages:[{role:`system`,content:t},{role:`user`,content:n}],temperature:.5,max_tokens:65536,thinking:i.thinking,onDelta:(t,n)=>{let r=Date.now();if(c){c=!1,s=r,i.onProgress?.({stage:`streaming`,progress:a,message:i.stageMessage??`AI 开始写草稿…`,accumulated:n});return}if(r-s<300)return;s=r;let l=Math.min(1,n.length/8e3);i.onProgress?.({stage:`streaming`,progress:a+l*o,message:e(`写草稿中（{v1} 字）…`,{v1:n.length}),accumulated:n})}},{signal:i.signal,timeoutMs:9e5})).text??``}function T(e){let t=n(e??``).trim();t=t.replace(/^(?:以下是|这是|下面是)[^\n]*\n+/,``).trim();let r=/^```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/i.exec(t);return r&&(t=r[1].trim()),t.trim()}var E=2;function D(e){let t=[e.message];return e.line&&t.push(`第 ${e.line} 行`),e.component&&t.push(`组件：${e.component}`),e.example&&t.push(`正确示例：\n${e.example}`),t.join(`
 `)}function O(e,t,n){let r=n.customInstruction?.trim()?`\n# 用户自定义规则（仍然最高优先级）\n${n.customInstruction.trim()}\n`:``;return[`下面这份草稿渲染失败了，请修正后输出完整草稿。`,``,`# 渲染错误`,D(t),``,`# 当前草稿`,"```text",e,"```",``,`# 修正要求`,`- 只改导致错误的行，其余内容尽量保留。`,`- 只输出修正后的完整草稿（从 --- 开始），不要解释，不要代码围栏包整份草稿。`,r].join(`
-`)}async function ee(t){if(!r.isConfigured(`learningCardContent`))throw Error(e(`AI 未配置：请先在 Settings 中填写 API Key`));t.onProgress?.({stage:`requesting`,progress:.1,message:e(`向 AI 发送请求（回答模式）…`),accumulated:``});let n=T(await w(x,C(t.markdown,{title:t.title,sourceCards:t.sourceCards,customInstruction:t.customInstruction}),{signal:t.signal,thinking:t.thinking,onProgress:t.onProgress,progressBase:.2,progressSpan:.55}));if(!n)throw Error(e(`AI 返回的草稿为空`));let i=await b(),a=await k(i,n),o=0;for(;!a.ok&&o<E;){o++,t.onProgress?.({stage:`validating`,progress:.8,message:e(`草稿渲染失败，第 {v1}/{v2} 轮修复…`,{v1:o,v2:E}),accumulated:n});let r=T(await w(x,O(n,a.error,{title:t.title,customInstruction:t.customInstruction}),{signal:t.signal,thinking:t.thinking,onProgress:t.onProgress,progressBase:.8,progressSpan:.1,stageMessage:`AI 正在修复草稿（第 ${o} 轮）…`}));r&&(n=r,a=await k(i,n))}if(!a.ok)throw Error(e(`草稿渲染失败（已修复 {v1} 轮）：{v2}`,{v1:o,v2:D(a.error)}));let s=a.html;if(t.extraScript){let e=Array.isArray(t.extraScript)?t.extraScript:[t.extraScript];for(let t of e)s=i.pinScript(s,t)}return t.onProgress?.({stage:`done`,progress:1,message:e(`完成`),accumulated:s}),{draft:n,html:s,plainText:ne(n),warnings:a.warnings.length,repairs:o}}async function k(e,t){return await e.prepare(t),e.render(t)}var te=new Set([`flow`,`er`,`sequence`,`tree`,`timeline`,`limits`,`chart`,`annot`,`kv`,`callout`,`ask`,`html`,`svg`]);function ne(e){let t=e.trim(),n=/^---\n([\s\S]*?)\n---\n?/.exec(t),r=``;if(n){let e=/^title:\s*(.+)$/m.exec(n[1]);e&&(r=`# ${e[1].trim()}\n\n`),t=t.slice(n[0].length)}let i=t.split(`
-`),a=[],o=!1,s=!1;for(let e of i){let t=/^\s*```(\S*)/.exec(e);if(t){let n=t[1].toLowerCase();if(o){o=!1;continue}if(s){s=!1,a.push(e);continue}if(te.has(n)){o=!0;continue}s=!0,a.push(e);continue}if(o)continue;let n=/^(#{2,})\s+([A-Z])\s+([\s\S]*)$/.exec(e);if(n){let e=n[3].replace(/\s*\{(?:[^}]*)\}\s*$/,``).trim();a.push(`${n[1]} ${e}`);continue}/^#{2,}\s+\{[^}]*\}\s*$/.test(e)||/^\s*!\[[^\]]*\]\([^)]*\)\s*$/.test(e)||a.push(e)}let c=a.join(`
+`)}async function ee(t){if(!r.isConfigured(`learningCardContent`))throw Error(e(`AI 未配置：请先在 Settings 中填写 API Key`));t.onProgress?.({stage:`requesting`,progress:.1,message:e(`向 AI 发送请求（回答模式）…`),accumulated:``});let n=T(await w(x,C(t.markdown,{title:t.title,sourceCards:t.sourceCards,customInstruction:t.customInstruction}),{signal:t.signal,thinking:t.thinking,onProgress:t.onProgress,progressBase:.2,progressSpan:.55}));if(!n)throw Error(e(`AI 返回的草稿为空`));let i=await b(),a=await k(i,n),o=0;for(;!a.ok&&o<E;){o++,t.onProgress?.({stage:`validating`,progress:.8,message:e(`草稿渲染失败，第 {v1}/{v2} 轮修复…`,{v1:o,v2:E}),accumulated:n});let r=T(await w(x,O(n,a.error,{title:t.title,customInstruction:t.customInstruction}),{signal:t.signal,thinking:t.thinking,onProgress:t.onProgress,progressBase:.8,progressSpan:.1,stageMessage:`AI 正在修复草稿（第 ${o} 轮）…`}));r&&(n=r,a=await k(i,n))}if(!a.ok)throw Error(e(`草稿渲染失败（已修复 {v1} 轮）：{v2}`,{v1:o,v2:D(a.error)}));let s=a.html;if(t.extraScript){let e=Array.isArray(t.extraScript)?t.extraScript:[t.extraScript];for(let t of e)s=i.pinScript(s,t)}return t.onProgress?.({stage:`done`,progress:1,message:e(`完成`),accumulated:s}),{draft:n,html:s,plainText:te(n),warnings:a.warnings.length,repairs:o}}async function k(e,t){return await e.prepare(t),e.render(t)}var A=new Set([`flow`,`er`,`sequence`,`tree`,`timeline`,`limits`,`chart`,`annot`,`kv`,`callout`,`ask`,`html`,`svg`]);function te(e){let t=e.trim(),n=/^---\n([\s\S]*?)\n---\n?/.exec(t),r=``;if(n){let e=/^title:\s*(.+)$/m.exec(n[1]);e&&(r=`# ${e[1].trim()}\n\n`),t=t.slice(n[0].length)}let i=t.split(`
+`),a=[],o=!1,s=!1;for(let e of i){let t=/^\s*```(\S*)/.exec(e);if(t){let n=t[1].toLowerCase();if(o){o=!1;continue}if(s){s=!1,a.push(e);continue}if(A.has(n)){o=!0;continue}s=!0,a.push(e);continue}if(o)continue;let n=/^(#{2,})\s+([A-Z])\s+([\s\S]*)$/.exec(e);if(n){let e=n[3].replace(/\s*\{(?:[^}]*)\}\s*$/,``).trim();a.push(`${n[1]} ${e}`);continue}/^#{2,}\s+\{[^}]*\}\s*$/.test(e)||/^\s*!\[[^\]]*\]\([^)]*\)\s*$/.test(e)||a.push(e)}let c=a.join(`
 `).replace(/\n{3,}/g,`
 
-`).trim();return`${r}${c}`.trim()}var A=`【角色】你是教学前端工程师。根据用户提供的「学习卡片 markdown 素材」生成一个完整、自包含的 HTML 文档。
+`).trim();return`${r}${c}`.trim()}var j=`【角色】你是教学前端工程师。根据用户提供的「学习卡片 markdown 素材」生成一个完整、自包含的 HTML 文档。
 【绝对禁止】任何解释、注释、Markdown 代码块标记（\`\`\`html）、思考过程、<think> 标签。
 【绝对禁止】JSON 输出。
 【必须】第一个字符必须是 <（建议以 <!doctype html> 开头），最后一个字符必须是 >。
 【必须】所有 CSS 与 JS 必须 inline 在 <style>/<script> 标签内，不允许任何外部依赖（CDN、字体、图片 URL 都不行；emoji 可用）。
 【必须】不使用 alert/confirm/prompt；不弹窗、不跳转、不访问 location/document.cookie/localStorage。
 【必须】移动端友好：<head> 里必须带 <meta name="viewport" content="width=device-width, initial-scale=1">，CSS 里必须重置 html,body{margin:0;padding:0}，内容铺满视口不出现四周白边/横向滚动，关键交互不依赖鼠标 hover。
-【必须】首次输出必须是 <!doctype html>，避免任何前缀空白或注释。`,j=`
+【必须】首次输出必须是 <!doctype html>，避免任何前缀空白或注释。`,M=`
 【必须】HTML 文档输出完毕后，必须紧跟一段 HTML 注释包裹的纯文本素材，供后续生成测试题使用。格式：
 <!--CARD_PLAINTEXT_START-->
 {保留原始段落结构与标题层级（# / ## / ### / 列表 / 表格 / 引用），1500-4000 字}
 <!--CARD_PLAINTEXT_END-->
 纯文本内容应与 HTML 主体严格对应（不能包含 HTML 里没有的新信息），但去掉视觉装饰、动画、JS 代码块外的源码、emoji 装饰；保留 markdown 风格以便后续被题目生成复用。
-`,M=`【角色】你是教学写作助手。根据用户提供的「学习卡片 markdown 素材」生成一段高质量 markdown 文本。
+`,N=`【角色】你是教学写作助手。根据用户提供的「学习卡片 markdown 素材」生成一段高质量 markdown 文本。
 【绝对禁止】任何解释、注释、思考过程、<think> 标签。
 【绝对禁止】JSON 输出、HTML 输出（除非 markdown 内部的 \`code\` 块）、任何非 markdown 包装。
 【必须】第一个字符必须是 markdown 字符（# / > / - / 数字 等），最后一个字符是普通字符（不要带"结尾标记"）。
 【必须】所有 CSS / JS / 主题切换都不要做——纯文本 markdown 即可。
-【必须】结构清晰：使用 # ## ### 分级标题 + 列表 + 引用 + 表格 + 代码块，让内容易读。`,N={ppt:()=>`【任务】把这段 markdown 素材整理成一份简短 PPT。
+【必须】结构清晰：使用 # ## ### 分级标题 + 列表 + 引用 + 表格 + 代码块，让内容易读。`,ne={ppt:()=>`【任务】把这段 markdown 素材整理成一份简短 PPT。
 【分页建议】3-7 张幻灯片；每页 = 一个核心要点 / 一个例子 / 一个总结；不要每行素材都做一页。
 【样式】键盘左右键切换；底部显示页码指示器；ESC 退出全屏；每页一个标题 + 2-4 行要点 + 大字号（48px+）。
 【不要】装饰性图片、外部资源、复杂动画。`,reveal:()=>`【任务】把这段 markdown 素材组织成一个滚动揭露网页。
@@ -149,25 +149,25 @@ JSON 必须是合法的对象，字段：
 - "nodes": 8-30 个。每项 { "id": 唯一短 id（英文数字，≤ 20 字符）, "label": ≤ 12 字的短语（关键词 / 短句）, "detail": 该节点的讲解（20-80 字，须覆盖素材里这个点的核心内容）, "color": 可选，十六进制 #RRGGBB，只用于强调个别关键节点 }。
 - "edges": tree 型 ≤ 节点数-1 条（父子层级连线，尽量是一棵连通的树）；graph 型 8-40 条。每项 { "from": 起点节点 id, "to": 终点节点 id, "label": 可选，关系的简短描述（≤ 8 字，如「包含」「依赖」「发生于…前」「影响」） }。
 【内容】100% 基于素材：节点、层级归属、关系连线、detail 讲解都要来自素材，不得编造素材里没有的要点。
-【约束】满足 system prompt 的通用输出约束（以 <!doctype html> 开头等）；JSON 里不得写注释；节点 label 不得用 emoji；edge 的 from/to 必须引用 nodes 里存在的 id；JSON 块内不得夹带任何 JSON 之外的文字。`},P=`【任务】基于用户提供的 markdown 素材，做「精炼 / 改写 / 润色」——
+【约束】满足 system prompt 的通用输出约束（以 <!doctype html> 开头等）；JSON 里不得写注释；节点 label 不得用 emoji；edge 的 from/to 必须引用 nodes 里存在的 id；JSON 块内不得夹带任何 JSON 之外的文字。`},re=`【任务】基于用户提供的 markdown 素材，做「精炼 / 改写 / 润色」——
 - 删去冗余
 - 突出核心观点
 - 用清晰的 # ## ### 标题结构
 - 必要时用列表 / 表格 / 引用让可读性更高
-【输出】纯 markdown 文本。不要写"以下是改写后的内容"等元说明。`;function F(e,t){return e?e.length>t?e.slice(0,t)+`…`:e:``}function I(e,t,n={}){let{title:r,theme:i,conceptHint:a,sourceCards:o,customPrompt:s,customInstruction:c}=n,l=F(t,6e3),u=r?.trim()??``,d=``;if(e===`markdown`)d=`# 学习卡片原始 markdown
+【输出】纯 markdown 文本。不要写"以下是改写后的内容"等元说明。`;function P(e,t){return e?e.length>t?e.slice(0,t)+`…`:e:``}function F(e,t,n={}){let{title:r,theme:i,conceptHint:a,sourceCards:o,customPrompt:s,customInstruction:c}=n,l=P(t,6e3),u=r?.trim()??``,d=``;if(e===`markdown`)d=`# 学习卡片原始 markdown
 
 ${l||(u?`（用户未提供 markdown，以下为卡片标题：\n> ${u}\n请基于该主题写一篇高质量学习笔记。）`:`（空）`)}
 
 # 任务
-${P}`;else if(e===`custom`)d=`# 任务（自定义要求，最高优先级）
+${re}`;else if(e===`custom`)d=`# 任务（自定义要求，最高优先级）
 ${s?.trim()||(u?`基于卡片标题「${u}」制作一张精美、自包含的网页学习卡片。`:`根据以下素材制作一张精美、自包含的网页学习卡片。`)}
 
 # 素材（作为网页内容依据）
-${l||(u?`（用户未提供 markdown，以下为卡片标题：\n> ${u}\n请围绕该主题组织网页内容。）`:`（空）`)}${o&&o.length>0?`\n# 同集内其它学习卡片（作为素材参考）\n${o.map((e,t)=>`${t+1}. 《${e.title}》\n${F(e.markdown,1200)}`).join(`
+${l||(u?`（用户未提供 markdown，以下为卡片标题：\n> ${u}\n请围绕该主题组织网页内容。）`:`（空）`)}${o&&o.length>0?`\n# 同集内其它学习卡片（作为素材参考）\n${o.map((e,t)=>`${t+1}. 《${e.title}》\n${P(e.markdown,1200)}`).join(`
 
-`)}\n`:``}`;else if(e===`answer`)d=C(l,{title:u,sourceCards:o});else{let t=o&&o.length>0?`\n# 同集内其它学习卡片（作为追加素材参考）\n${o.map((e,t)=>`${t+1}. 《${e.title}》\n${F(e.markdown,1200)}`).join(`
+`)}\n`:``}`;else if(e===`answer`)d=C(l,{title:u,sourceCards:o});else{let t=o&&o.length>0?`\n# 同集内其它学习卡片（作为追加素材参考）\n${o.map((e,t)=>`${t+1}. 《${e.title}》\n${P(e.markdown,1200)}`).join(`
 
-`)}\n`:``,n=l;!n&&u?n=`（用户未提供 markdown，以下为卡片标题：\n> ${u}\n请基于该主题生成内容。）`:n||=`（空）`;let r=N[e],s=r?r(l):``,c=``;i&&(c=`
+`)}\n`:``,n=l;!n&&u?n=`（用户未提供 markdown，以下为卡片标题：\n> ${u}\n请基于该主题生成内容。）`:n||=`（空）`;let r=ne[e],s=r?r(l):``,c=``;i&&(c=`
 # 主题（${i}）
 - 这是一个独特的主题场景描述（从 67 万主题池中随机抽取）；请围绕这个主题自由发挥视觉风格
 - 配色 / 字体 / 背景纹理 / 装饰元素 / 动画风格都按你的判断决定，不局限于固定色板
@@ -183,9 +183,9 @@ ${n}${t}
 # kind 专属要求
 ${s}${f}
 ${c}${p}`.trim()}return c?.trim()&&(d+=`\n\n# 用户自定义规则（最高优先级，必须严格遵守）
-${c.trim()}`),d}function L(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500,n=e.cardMarkdownMaxLength??3e3;return`内容全面详尽，${Math.max(1,Math.min(t,n))}-${Math.max(1,Math.max(t,n))} 字`}var R=/<!--\s*CARD_PLAINTEXT_START\s*-->([\s\S]*?)<!--\s*CARD_PLAINTEXT_END\s*-->/i;function z(e){return e&&e.replace(/\s*<!--\s*CARD_PLAINTEXT_START\s*-->[\s\S]*?<!--\s*CARD_PLAINTEXT_END\s*-->/gi,``)}function B(e){if(!e)return;let t=e.match(R);if(t)return t[1].replace(/^\s+|\s+$/g,``).replace(/\n{3,}/g,`
+${c.trim()}`),d}function I(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500,n=e.cardMarkdownMaxLength??3e3;return`内容全面详尽，${Math.max(1,Math.min(t,n))}-${Math.max(1,Math.max(t,n))} 字`}var L=/<!--\s*CARD_PLAINTEXT_START\s*-->([\s\S]*?)<!--\s*CARD_PLAINTEXT_END\s*-->/i;function R(e){return e&&e.replace(/\s*<!--\s*CARD_PLAINTEXT_START\s*-->[\s\S]*?<!--\s*CARD_PLAINTEXT_END\s*-->/gi,``)}function z(e){if(!e)return;let t=e.match(L);if(t)return t[1].replace(/^\s+|\s+$/g,``).replace(/\n{3,}/g,`
 
-`)||void 0}function re(e){if(!e||typeof DOMParser>`u`)return``;try{let t=z(e),n=new DOMParser().parseFromString(t,`text/html`);return n.querySelectorAll(`script, style, noscript`).forEach(e=>e.remove()),(n.body?.textContent??``).replace(/\s+/g,` `).trim()}catch{return``}}var ie=`
+`)||void 0}function ie(e){if(!e||typeof DOMParser>`u`)return``;try{let t=R(e),n=new DOMParser().parseFromString(t,`text/html`);return n.querySelectorAll(`script, style, noscript`).forEach(e=>e.remove()),(n.body?.textContent??``).replace(/\s+/g,` `).trim()}catch{return``}}var ae=`
 <style>
   .learnmind-root{position:fixed;inset:0;overflow:hidden;background:#fafaf9;
     font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;}
@@ -205,7 +205,37 @@ ${c.trim()}`),d}function L(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500
   /* AI 没按约定输出时的静态列表兜底 */
   .learnmind-dump{display:block!important;padding:20px 24px;font-size:16px;line-height:1.8;color:#3f3f46;}
   .learnmind-dump ul{margin:8px 0;}
-</style>`,ae=`
+  /* 编辑模式（✎）：弹层 / 遮罩 / 选中态 / toast */
+  .lmn-pop{position:fixed;z-index:60;display:flex;flex-wrap:wrap;gap:2px;max-width:min(300px,94vw);
+    background:#fff;border:1px solid #d6d3d1;border-radius:10px;padding:4px;
+    box-shadow:0 6px 20px rgba(0,0,0,.16);}
+  .lmn-pop button{min-width:44px;height:36px;padding:0 10px;border:0;border-radius:7px;
+    background:transparent;color:#44403c;font-size:13px;cursor:pointer;}
+  .lmn-pop button:hover{background:#f5f5f4;}
+  .lmn-pop button:active{background:#e7e5e4;}
+  .lmn-mask{position:fixed;inset:0;background:rgba(28,25,23,.35);z-index:80;
+    display:flex;align-items:center;justify-content:center;padding:16px;}
+  .lmn-modal{width:min(92vw,420px);background:#fff;border-radius:14px;padding:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.22);}
+  .lmn-mtitle{font-size:15px;font-weight:700;color:#292524;margin-bottom:10px;}
+  .lmn-modal textarea{width:100%;box-sizing:border-box;min-height:76px;padding:9px 10px;
+    border:1px solid #d6d3d1;border-radius:9px;font-size:14px;font-family:inherit;
+    color:#292524;resize:vertical;background:#fff;}
+  .lmn-modal textarea:focus{outline:none;border-color:#16a34a;}
+  .lmn-mrow{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;}
+  .lmn-mrow button{min-width:72px;height:36px;padding:0 14px;border:0;border-radius:9px;
+    font-size:14px;cursor:pointer;background:#e7e5e4;color:#44403c;}
+  .lmn-mrow button:hover{background:#d6d3d1;}
+  .lmn-ok{background:#16a34a!important;color:#fff!important;}
+  .lmn-ok:hover{background:#15803d!important;}
+  .lmn-danger{background:#dc2626!important;color:#fff!important;}
+  .lmn-danger:hover{background:#b91c1c!important;}
+  .lmn-pop button:disabled,.lmn-mrow button:disabled{opacity:.55;cursor:default;}
+  .lmn-sel{stroke:rgba(15,23,42,.75)!important;stroke-width:3!important;stroke-dasharray:6 3;}
+  .lmn-toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:120;
+    background:rgba(28,25,23,.92);color:#fafaf9;font-size:13px;border-radius:10px;
+    padding:8px 14px;max-width:86vw;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+</style>`,oe=`
 <script>
 (function(){
   "use strict";
@@ -238,7 +268,10 @@ ${c.trim()}`),d}function L(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500
       }
       text = text.replace(/\\s+/g, ' ').trim();
       var node = { id: ++uid, t: text, d: depth, c: [], hidden: false, collapsed: false };
-      if (sub && depth < 4) node.c = parseUl(sub, depth + 1);
+      if (sub && depth < 4) {
+        node.c = parseUl(sub, depth + 1);
+        for (var kk = 0; kk < node.c.length; kk++) node.c[kk]._p = node;
+      }
       if (node.t) out.push(node);
       else if (node.c.length) { node.t = '…'; out.push(node); }
     }
@@ -247,7 +280,7 @@ ${c.trim()}`),d}function L(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500
   var roots = parseUl(rootEl, 0);
   if (!roots.length) { rootEl.className = 'learnmind-dump'; return; }
   var root = roots[0];
-  for (var i = 1; i < roots.length; i++) { roots[i].d = 1; root.c.push(roots[i]); }
+  for (var i = 1; i < roots.length; i++) { roots[i].d = 1; roots[i]._p = root; root.c.push(roots[i]); }
 
   /* ---------- 2. DOM 准备 ---------- */
   var wrap = document.createElement('div');
@@ -370,6 +403,7 @@ ${c.trim()}`),d}function L(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500
     rect.setAttribute('rx', 9);
     rect.setAttribute('fill', isRoot ? c : hexA(c, 0.13));
     if (!isRoot) rect.setAttribute('stroke', c);
+    if (n === selNode) rect.setAttribute('class', 'lmn-sel');
     g.appendChild(rect);
     var fs = fontSizeOf(n);
     var total = n._lines.length * LINE_H;
@@ -396,13 +430,30 @@ ${c.trim()}`),d}function L(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500
       pm.setAttribute('fill', '#ffffff');
       pm.textContent = n.collapsed ? '+' : '−';
       g.appendChild(pm);
-      var me = n;
-      g.addEventListener('click', function(ev) {
+      dot.addEventListener('click', function(ev) {
         if (movedByDrag(ev)) return;
         ev.stopPropagation();
-        toggleSub(me);
+        toggleSub(n);
+      });
+      pm.addEventListener('click', function(ev) {
+        if (movedByDrag(ev)) return;
+        ev.stopPropagation();
+        toggleSub(n);
       });
     }
+    var me = n;
+    g.addEventListener('click', function(ev) {
+      if (movedByDrag(ev)) return;
+      ev.stopPropagation();
+      if (editMode) selectNode(me);
+      else if (me.c.length) toggleSub(me);
+    });
+    g.addEventListener('dblclick', function(ev) {
+      if (movedByDrag(ev)) return;
+      ev.stopPropagation();
+      if (!editMode) enterEditMode();
+      openNodeText(me);
+    });
     return g;
   }
   function drawEdgesFrom(n) {
@@ -512,16 +563,313 @@ ${c.trim()}`),d}function L(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500
     return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   }
 
+  /* ---------- 5.5 编辑模式（✎ 编辑 / ✔ 保存 / ✨ AI 修改；宿主经 postMessage 桥接） ---------- */
+  var editMode = !!(document.body && document.body.getAttribute('data-lmn-edit') === '1');
+  var selNode = null, pop = null, modal = null, aiBusy = false;
+
+  function sendToHost(msg) {
+    msg.lmn = 1;
+    try { (window.parent || window).postMessage(msg, '*'); } catch (e) { /* 预览等无宿主场景忽略 */ }
+  }
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function showToastMsg(m) {
+    var old = document.querySelector('.lmn-toast');
+    if (old) old.remove();
+    var d = document.createElement('div');
+    d.className = 'lmn-toast';
+    d.textContent = m;
+    document.body.appendChild(d);
+    setTimeout(function() { if (d.parentNode) d.parentNode.removeChild(d); }, 2600);
+  }
+  function serializeUl() {
+    var sb = ['<ul class="learnmind-map">'];
+    (function ser(n) {
+      sb.push('<li>' + escHtml(n.t));
+      if (n.c.length) {
+        sb.push('<ul>');
+        for (var i = 0; i < n.c.length; i++) ser(n.c[i]);
+        sb.push('</ul>');
+      }
+      sb.push('</li>');
+    })(root);
+    sb.push('</ul>');
+    return sb.join('');
+  }
+  function applyUlText(s) {
+    try {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = s;
+      var u = tmp.querySelector('ul.learnmind-map') || tmp.querySelector('ul');
+      if (!u || !u.querySelector('li')) return false;
+      if (u.className !== 'learnmind-map') u.setAttribute('class', 'learnmind-map');
+      uid = 0;
+      var nr = parseUl(u, 0);
+      if (!nr.length) return false;
+      root = nr[0];
+      for (var i = 1; i < nr.length; i++) { nr[i].d = 1; nr[i]._p = root; root.c.push(nr[i]); }
+      root._x = 20; root._y = 20;
+      applyHidden(root, false);
+      relayout();
+      selNode = null; hidePop();
+      drawAll();
+      fitToScreen();
+      return true;
+    } catch (e) { return false; }
+  }
+  function enterEditMode() {
+    if (editMode) return;
+    editMode = true;
+    updateEditBtns();
+    showToastMsg('编辑模式：单击选中节点，双击改字');
+  }
+  function selectNode(n) {
+    selNode = (selNode === n) ? null : n;
+    drawAll();
+    if (selNode) { buildPop(); refreshPop(); } else hidePop();
+  }
+  function hidePop() { if (pop) { pop.remove(); pop = null; } }
+  function hideModal() { if (modal) { modal.remove(); modal = null; } }
+  function buildPop() {
+    hidePop();
+    pop = document.createElement('div');
+    pop.className = 'lmn-pop';
+    [['改名', 'rename'], ['＋子', 'kid'], ['＋兄弟', 'sib'], ['↑', 'up'], ['↓', 'down'], ['升级', 'promo'], ['降级', 'demo'], ['删除', 'del']].forEach(function(it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = it[0];
+      b.setAttribute('aria-label', it[1]);
+      b.addEventListener('click', function() { popAction(it[1]); });
+      pop.appendChild(b);
+    });
+    document.body.appendChild(pop);
+  }
+  function refreshPop() {
+    if (!selNode || !pop) return;
+    var r = document.querySelector('.lmn-sel');
+    var g = r ? r.parentNode : null;
+    if (!g) return;
+    var rr = g.getBoundingClientRect();
+    var w = Math.min(300, window.innerWidth - 16);
+    var left = Math.max(8, Math.min(rr.left + rr.width / 2 - w / 2, window.innerWidth - w - 8));
+    var top = rr.top - 54;
+    if (top < 8) top = rr.bottom + 12;
+    pop.style.maxWidth = w + 'px';
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+  }
+  function afterTreeChange() {
+    applyHidden(root, false);
+    relayout();
+    drawAll();
+    if (selNode) refreshPop(); else hidePop();
+  }
+  function reDepth(n, d) {
+    n.d = d;
+    for (var i = 0; i < n.c.length; i++) reDepth(n.c[i], d + 1);
+  }
+  function popAction(act) {
+    var n = selNode;
+    if (!n) return;
+    var p = n._p;
+    if (act === 'rename') { openNodeText(n); return; }
+    if (act === 'kid') {
+      if (n.d >= 3) { showToastMsg('最多 4 层，不能继续加子节点'); return; }
+      var kid = { id: ++uid, t: '新节点', d: n.d + 1, c: [], hidden: false, collapsed: false, _p: n };
+      n.c.push(kid);
+      afterTreeChange();
+      selNode = kid;
+      drawAll();
+      refreshPop();
+      openNodeText(kid);
+      return;
+    }
+    if (act === 'sib') {
+      if (!p) { showToastMsg('中心主题没有同级节点'); return; }
+      var sib = { id: ++uid, t: '新节点', d: n.d, c: [], hidden: false, collapsed: false, _p: p };
+      p.c.splice(p.c.indexOf(n) + 1, 0, sib);
+      afterTreeChange();
+      selNode = sib;
+      drawAll();
+      refreshPop();
+      openNodeText(sib);
+      return;
+    }
+    if (act === 'up' || act === 'down') {
+      if (!p) { showToastMsg('已是第一个节点'); return; }
+      var a = p.c.indexOf(n), b = a + (act === 'up' ? -1 : 1);
+      if (b < 0 || b >= p.c.length) { showToastMsg(act === 'up' ? '已在最前' : '已在最后'); return; }
+      p.c[a] = p.c[b]; p.c[b] = n;
+      afterTreeChange();
+      return;
+    }
+    if (act === 'promo') {
+      if (!p || !p._p) { showToastMsg('已是最外层'); return; }
+      var gp = p._p;
+      p.c.splice(p.c.indexOf(n), 1);
+      gp.c.splice(gp.c.indexOf(p) + 1, 0, n);
+      n._p = gp;
+      reDepth(n, gp.d + 1);
+      afterTreeChange();
+      return;
+    }
+    if (act === 'demo') {
+      if (!p) { showToastMsg('中心主题不能降级'); return; }
+      var i3 = p.c.indexOf(n);
+      if (i3 === 0) { showToastMsg('没有可挂靠的上一节点'); return; }
+      var prev = p.c[i3 - 1];
+      if (prev.d >= 3) { showToastMsg('最多 4 层，不能降级'); return; }
+      p.c.splice(i3, 1);
+      prev.c.push(n);
+      n._p = prev;
+      reDepth(n, prev.d + 1);
+      afterTreeChange();
+      return;
+    }
+    if (act === 'del') {
+      if (!p) { showToastMsg('不能删除中心主题'); return; }
+      var label = n.t.slice(0, 12) + (n.t.length > 12 ? '…' : '');
+      openConfirm('删除“' + label + '”及全部子节点？', function() {
+        p.c.splice(p.c.indexOf(n), 1);
+        selNode = null;
+        afterTreeChange();
+        hidePop();
+      });
+      return;
+    }
+  }
+  function openNodeText(n) {
+    var mask = document.createElement('div');
+    mask.className = 'lmn-mask';
+    var m = document.createElement('div');
+    m.className = 'lmn-modal';
+    m.innerHTML = '<div class="lmn-mtitle">编辑节点文字</div><textarea rows="3" placeholder="节点文字"></textarea><div class="lmn-mrow"><button type="button" class="lmn-cancel">取消</button><button type="button" class="lmn-ok">确定</button></div>';
+    var ta = m.querySelector('textarea');
+    ta.value = n.t;
+    var ok = function() {
+      var v = ta.value.replace(/s+/g, ' ').trim();
+      hideModal();
+      if (!v) { showToastMsg('节点文字不能为空'); return; }
+      n.t = v.slice(0, 40);
+      n._m = false;
+      relayout();
+      drawAll();
+      if (selNode) refreshPop();
+    };
+    m.querySelector('.lmn-cancel').addEventListener('click', hideModal);
+    m.querySelector('.lmn-ok').addEventListener('click', ok);
+    ta.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); ok(); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); hideModal(); }
+    });
+    mask.appendChild(m);
+    document.body.appendChild(mask);
+    modal = mask;
+    setTimeout(function() { ta.focus(); ta.select(); }, 40);
+  }
+  function openConfirm(text, onYes) {
+    var mask = document.createElement('div');
+    mask.className = 'lmn-mask';
+    var m = document.createElement('div');
+    m.className = 'lmn-modal';
+    m.innerHTML = '<div class="lmn-mtitle"></div><div class="lmn-mrow"><button type="button" class="lmn-cancel">取消</button><button type="button" class="lmn-danger">删除</button></div>';
+    m.querySelector('.lmn-mtitle').textContent = text;
+    m.querySelector('.lmn-cancel').addEventListener('click', hideModal);
+    m.querySelector('.lmn-danger').addEventListener('click', function() { hideModal(); onYes(); });
+    mask.appendChild(m);
+    document.body.appendChild(mask);
+    modal = mask;
+  }
+  function openAiPanel() {
+    if (aiBusy) return;
+    var mask = document.createElement('div');
+    mask.className = 'lmn-mask';
+    var m = document.createElement('div');
+    m.className = 'lmn-modal';
+    m.innerHTML = '<div class="lmn-mtitle">AI 辅助修改</div><textarea rows="4" placeholder="例如：给「学习方法」分支补充 3 条做法；把「复习」改为从属于「计划」。"></textarea><div class="lmn-mrow"><button type="button" class="lmn-cancel">取消</button><button type="button" class="lmn-ok">让 AI 修改</button></div>';
+    var ta = m.querySelector('textarea');
+    var btn = m.querySelector('.lmn-ok');
+    var submit = function() {
+      var ins = ta.value.trim();
+      if (!ins) { showToastMsg('请输入修改指令'); return; }
+      aiBusy = true;
+      btn.disabled = true;
+      btn.textContent = '修改中…';
+      hideModal();
+      showToastMsg('AI 修改中，稍候…');
+      sendToHost({ type: 'ai-request', instruction: ins.slice(0, 200), ul: serializeUl() });
+    };
+    m.querySelector('.lmn-cancel').addEventListener('click', hideModal);
+    btn.addEventListener('click', submit);
+    ta.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); submit(); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); hideModal(); }
+    });
+    mask.appendChild(m);
+    document.body.appendChild(mask);
+    modal = mask;
+    setTimeout(function() { ta.focus(); }, 40);
+  }
+  window.addEventListener('message', function(ev) {
+    var d = ev.data;
+    if (!d || typeof d !== 'object' || d.lmn !== 1) return;
+    if (d.type === 'ai-result') {
+      aiBusy = false;
+      hideModal();
+      if (d.ok && typeof d.ul === 'string') {
+        if (applyUlText(d.ul)) showToastMsg('AI 修改已应用到画布，点「✔ 保存」生效');
+        else showToastMsg('AI 结果无法解析，请重试');
+      } else {
+        showToastMsg(d.error || 'AI 修改失败，请重试');
+      }
+    }
+  });
+  function updateEditBtns() {
+    saveBtn.style.display = editMode ? '' : 'none';
+    aiBtn.style.display = editMode ? '' : 'none';
+  }
+  function toolbarBtn(icon, label, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = icon;
+    b.setAttribute('aria-label', label);
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  var editBtn = toolbarBtn('✎', '编辑导图', enterEditMode);
+  tb.appendChild(editBtn);
+  var saveBtn = toolbarBtn('✔', '保存并退出编辑', function() {
+    sendToHost({ type: 'save', ul: serializeUl() });
+    showToastMsg('已发送保存，正在刷新视图…');
+  });
+  tb.appendChild(saveBtn);
+  var aiBtn = toolbarBtn('✨', 'AI 辅助修改', openAiPanel);
+  tb.appendChild(aiBtn);
+  updateEditBtns();
+  if (editMode) {
+    setTimeout(function() { selectNode(root); }, 60);
+  }
+
   /* ---------- 6. 启动 ---------- */
   root._x = 20; root._y = 20;
   relayout();
   drawAll();
   fitToScreen();
 })();
-<\/script>`;function oe(e){if(!e)return e;let t=`<!--learnmind-engine:1-->
-`+ie+ae,n=/<\/body>/i;return n.test(e)?e.replace(n,t+`
+<\/script>`;function B(e){if(!e)return e;let t=`<!--learnmind-engine:1-->
+`+ae+oe,n=/<\/body>/i;return n.test(e)?e.replace(n,t+`
 </body>`):e+`
-`+t}function V(e){if(!e)return{html:e,repairs:[],changed:!1};let t=[],n=e,r=n.match(/^\s*```(?:html|HTML)?\s*\n?([\s\S]*?)\n?\s*```\s*$/);if(r)n=r[1],t.push(`strip-markdown-fence`);else{let e=[],r=/```(?:html|HTML)?[ \t]*\r?\n?([\s\S]*?)```/g,i;for(;(i=r.exec(n))!==null;)e.push(i[1]);if((n.match(/```/g)||[]).length%2==1){let t=n.lastIndexOf("```"),r=n.slice(t+3);r.trim()&&e.push(r)}let a=e.filter(e=>/<html\b|<!doctype\s+html|<\/html\s*>/i.test(e));a.length>0&&(n=a.reduce((e,t)=>t.length>e.length?t:e),t.push(`extract-html-from-fence`))}/&lt;\/?(?:!doctype|html|head|body|style|script|div|section|article|header|footer|nav|main|aside|h[1-6]|p|ul|ol|li|table|tr|td|th|form|input|button|span|a|img|svg|canvas)\b/i.test(n)&&(n=n.replace(/&lt;/g,`<`).replace(/&gt;/g,`>`).replace(/&quot;/g,`"`).replace(/&apos;/g,`'`).replace(/&#39;/g,`'`),t.push(`unescape-html-entities`));let i=n;n=z(n),n!==i&&t.push(`strip-plaintext-block`);let a=/^\s*<!doctype\s+html/i.test(n),o=/<\/html>/i.test(n),s=/<\/body>/i.test(n);return a?o||(n+=s?`
+`+t}function se(e,t){return B(`<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body`+(t?.edit?` data-lmn-edit="1"`:``)+`>
+`+e+`
+</body>
+</html>`)}function V(e){if(!e)return{html:e,repairs:[],changed:!1};let t=[],n=e,r=n.match(/^\s*```(?:html|HTML)?\s*\n?([\s\S]*?)\n?\s*```\s*$/);if(r)n=r[1],t.push(`strip-markdown-fence`);else{let e=[],r=/```(?:html|HTML)?[ \t]*\r?\n?([\s\S]*?)```/g,i;for(;(i=r.exec(n))!==null;)e.push(i[1]);if((n.match(/```/g)||[]).length%2==1){let t=n.lastIndexOf("```"),r=n.slice(t+3);r.trim()&&e.push(r)}let a=e.filter(e=>/<html\b|<!doctype\s+html|<\/html\s*>/i.test(e));a.length>0&&(n=a.reduce((e,t)=>t.length>e.length?t:e),t.push(`extract-html-from-fence`))}/&lt;\/?(?:!doctype|html|head|body|style|script|div|section|article|header|footer|nav|main|aside|h[1-6]|p|ul|ol|li|table|tr|td|th|form|input|button|span|a|img|svg|canvas)\b/i.test(n)&&(n=n.replace(/&lt;/g,`<`).replace(/&gt;/g,`>`).replace(/&quot;/g,`"`).replace(/&apos;/g,`'`).replace(/&#39;/g,`'`),t.push(`unescape-html-entities`));let i=n;n=R(n),n!==i&&t.push(`strip-plaintext-block`);let a=/^\s*<!doctype\s+html/i.test(n),o=/<\/html>/i.test(n),s=/<\/body>/i.test(n);return a?o||(n+=s?`
 </html>`:`
 </body>
 </html>`,t.push(`append-</html>`)):o?(n=`<!doctype html>
@@ -573,10 +921,10 @@ ${c.trim()}`),d}function L(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500
   document.body.appendChild(prev);
   document.body.appendChild(next);
 })();
-<\/script>`}var W=/<!--CARD_DIAGRAM_START-->([\s\S]*?)<!--CARD_DIAGRAM_END-->/;function G(e){return e.replace(W,``)}function K(e){let t=e.match(W);if(!(!t||!t[1]?.trim()))try{return q(JSON.parse(t[1].trim()))??void 0}catch{return}}var se=40,ce=80;function q(e){if(!e||typeof e!=`object`)return null;let t=e,n=t.type===`graph`?`graph`:`tree`;if(!Array.isArray(t.nodes)||t.nodes.length===0)return null;let r=[],i=new Set;for(let e of t.nodes.slice(0,se)){if(!e||typeof e!=`object`)continue;let t=e,n=typeof t.id==`string`?t.id.trim():``;if(!n||i.has(n))continue;i.add(n);let a=typeof t.label==`string`?t.label.trim():``;r.push({id:n,label:a.slice(0,40)||n,detail:typeof t.detail==`string`&&t.detail.trim()?t.detail.trim():void 0,color:typeof t.color==`string`&&/^#[0-9a-fA-F]{6}$/.test(t.color)?t.color:void 0})}if(r.length===0)return null;let a=new Set(r.map(e=>e.id)),o=[];if(Array.isArray(t.edges))for(let e of t.edges.slice(0,ce)){if(!e||typeof e!=`object`)continue;let t=e,n=typeof t.from==`string`?t.from.trim():``,r=typeof t.to==`string`?t.to.trim():``;!n||!r||n===r||!a.has(n)||!a.has(r)||o.push({from:n,to:r,label:typeof t.label==`string`&&t.label.trim()?t.label.trim().slice(0,12):void 0})}return{type:n,title:typeof t.title==`string`&&t.title.trim()?t.title.trim().slice(0,40):void 0,nodes:r,edges:o}}async function J(t){if(!r.isConfigured(`learningCardContent`))throw Error(e(`AI 未配置：请先在 Settings 中填写 API Key`));if(t.kind===`answer`){let e=await ee({markdown:t.markdown,title:t.title,sourceCards:t.sourceCards,customInstruction:t.customInstruction,signal:t.signal,onProgress:t.onProgress,thinking:t.thinking,extraScript:[s,o]});return{markdown:t.markdown,html:e.html,plainText:e.plainText,draft:e.draft}}let n=t.kind===`markdown`,i=n?M:A+j,a=I(t.kind,t.markdown,{title:t.title,theme:t.theme,conceptHint:t.conceptHint,customPrompt:t.customPrompt,customInstruction:t.customInstruction,sourceCards:t.sourceCards});t.onProgress?.({stage:`requesting`,progress:.1,message:e(`向 AI 发送请求…`),accumulated:``});let c=0,l=!0,u=``,d=await r.chatCompletion({stream:!0,_module:`learningCardContent`,messages:[{role:`system`,content:i},{role:`user`,content:a}],temperature:.7,max_tokens:n?65536:131072,thinking:t.thinking,onDelta:(n,r)=>{u=r;let i=Date.now();if(l){l=!1,c=i,t.onProgress?.({stage:`streaming`,progress:.2,message:e(`AI 开始返回…`),accumulated:u});return}if(i-c<300)return;c=i;let a=Math.min(1,u.length/16e3);t.onProgress?.({stage:`streaming`,progress:.2+a*.7,message:e(`接收中（{v1} 字）…`,{v1:u.length}),accumulated:u})}},{signal:t.signal,timeoutMs:9e5});u=d.text;let f=d.finishReason;if(t.onProgress?.({stage:`validating`,progress:.95,message:e(`校验输出…`),accumulated:u}),n){if(u.trim().length<10)throw Error(e(`AI 改写后的 markdown 过短（少于 10 字）`));let n=new Blob([u]).size;if(n>1e6)throw Error(`AI 改写后的 markdown 过大（${(n/1024).toFixed(0)} KB > 1 MB 上限），无法保存`);return t.onProgress?.({stage:`done`,progress:1,message:e(`完成`),accumulated:u}),{markdown:u}}let p=V(u);p.changed&&(u=p.html,(f===`length`||f===`max_tokens`)&&console.warn(`[learningCard] AI 输出被 max_tokens 截断（finish_reason=${f}），自动修补：${p.repairs.join(`, `)}`));let m=H(u);if(!m.ok){let t=f===`length`||f===`max_tokens`?`（输出被 max_tokens 截断，自动修补未救回）`:``;throw Error(e(`AI 输出的 HTML 不合法：{v1}{v2}`,{v1:m.reason??``,v2:t}))}let h;if(t.kind===`parable`){let e=u.match(/<meta\s+name=["']concept["']\s+content=["']([^"']+)["']/i);e&&(h=e[1].trim())}let g,_=u.match(/<meta\s+name=["']theme["']\s+content=["']([^"']+)["']/i);if(_){let e=_[1].trim();e&&(g=e)}!g&&t.theme&&(g=t.theme);let v=B(u),y=K(u);return t.onProgress?.({stage:`done`,progress:1,message:e(`完成`),accumulated:u}),{markdown:t.markdown,html:t.kind===`ppt`?U(G(z(u))):t.kind===`mindmap`?oe(G(z(u))):G(z(u)),concept:h,theme:g,plainText:v,diagram:y,repair:p.changed?{truncated:f===`length`||f===`max_tokens`,repairs:p.repairs}:void 0}}var Y=[`定义 / 概念辨析`,`典型例子 / 应用场景`,`对比 / 分类`,`深入应用 / 实战技巧`,`反例 / 常见误区`,`总结归纳 / 速记口诀`];function le(e){let t=e.match(/^[ \t]*#{1,6}[ \t]+([^\n]+)$/m);if(t)return t[1].replace(/[*_`~#]/g,``).trim()||void 0}async function X(t,n){if(!r.isConfigured(`aiAppendLearningCardSet`))throw Error(e(`AI 未配置:请先在 Settings 中填写 API Key`));let i=(n.material??``).trim(),o=n.titleHint?.trim()??``,s=n.existingTitles.length>0?n.existingTitles.slice(-60).map((e,t)=>`${t+1}. ${e}`).join(`
+<\/script>`}var W=/<!--CARD_DIAGRAM_START-->([\s\S]*?)<!--CARD_DIAGRAM_END-->/;function G(e){return e.replace(W,``)}function ce(e){let t=e.match(W);if(!(!t||!t[1]?.trim()))try{return K(JSON.parse(t[1].trim()))??void 0}catch{return}}var le=40,ue=80;function K(e){if(!e||typeof e!=`object`)return null;let t=e,n=t.type===`graph`?`graph`:`tree`;if(!Array.isArray(t.nodes)||t.nodes.length===0)return null;let r=[],i=new Set;for(let e of t.nodes.slice(0,le)){if(!e||typeof e!=`object`)continue;let t=e,n=typeof t.id==`string`?t.id.trim():``;if(!n||i.has(n))continue;i.add(n);let a=typeof t.label==`string`?t.label.trim():``;r.push({id:n,label:a.slice(0,40)||n,detail:typeof t.detail==`string`&&t.detail.trim()?t.detail.trim():void 0,color:typeof t.color==`string`&&/^#[0-9a-fA-F]{6}$/.test(t.color)?t.color:void 0})}if(r.length===0)return null;let a=new Set(r.map(e=>e.id)),o=[];if(Array.isArray(t.edges))for(let e of t.edges.slice(0,ue)){if(!e||typeof e!=`object`)continue;let t=e,n=typeof t.from==`string`?t.from.trim():``,r=typeof t.to==`string`?t.to.trim():``;!n||!r||n===r||!a.has(n)||!a.has(r)||o.push({from:n,to:r,label:typeof t.label==`string`&&t.label.trim()?t.label.trim().slice(0,12):void 0})}return{type:n,title:typeof t.title==`string`&&t.title.trim()?t.title.trim().slice(0,40):void 0,nodes:r,edges:o}}async function q(t){if(!r.isConfigured(`learningCardContent`))throw Error(e(`AI 未配置：请先在 Settings 中填写 API Key`));if(t.kind===`answer`){let e=await ee({markdown:t.markdown,title:t.title,sourceCards:t.sourceCards,customInstruction:t.customInstruction,signal:t.signal,onProgress:t.onProgress,thinking:t.thinking,extraScript:[s,o]});return{markdown:t.markdown,html:e.html,plainText:e.plainText,draft:e.draft}}let n=t.kind===`markdown`,i=n?N:j+M,a=F(t.kind,t.markdown,{title:t.title,theme:t.theme,conceptHint:t.conceptHint,customPrompt:t.customPrompt,customInstruction:t.customInstruction,sourceCards:t.sourceCards});t.onProgress?.({stage:`requesting`,progress:.1,message:e(`向 AI 发送请求…`),accumulated:``});let c=0,l=!0,u=``,d=await r.chatCompletion({stream:!0,_module:`learningCardContent`,messages:[{role:`system`,content:i},{role:`user`,content:a}],temperature:.7,max_tokens:n?65536:131072,thinking:t.thinking,onDelta:(n,r)=>{u=r;let i=Date.now();if(l){l=!1,c=i,t.onProgress?.({stage:`streaming`,progress:.2,message:e(`AI 开始返回…`),accumulated:u});return}if(i-c<300)return;c=i;let a=Math.min(1,u.length/16e3);t.onProgress?.({stage:`streaming`,progress:.2+a*.7,message:e(`接收中（{v1} 字）…`,{v1:u.length}),accumulated:u})}},{signal:t.signal,timeoutMs:9e5});u=d.text;let f=d.finishReason;if(t.onProgress?.({stage:`validating`,progress:.95,message:e(`校验输出…`),accumulated:u}),n){if(u.trim().length<10)throw Error(e(`AI 改写后的 markdown 过短（少于 10 字）`));let n=new Blob([u]).size;if(n>1e6)throw Error(`AI 改写后的 markdown 过大（${(n/1024).toFixed(0)} KB > 1 MB 上限），无法保存`);return t.onProgress?.({stage:`done`,progress:1,message:e(`完成`),accumulated:u}),{markdown:u}}let p=V(u);p.changed&&(u=p.html,(f===`length`||f===`max_tokens`)&&console.warn(`[learningCard] AI 输出被 max_tokens 截断（finish_reason=${f}），自动修补：${p.repairs.join(`, `)}`));let m=H(u);if(!m.ok){let t=f===`length`||f===`max_tokens`?`（输出被 max_tokens 截断，自动修补未救回）`:``;throw Error(e(`AI 输出的 HTML 不合法：{v1}{v2}`,{v1:m.reason??``,v2:t}))}let h;if(t.kind===`parable`){let e=u.match(/<meta\s+name=["']concept["']\s+content=["']([^"']+)["']/i);e&&(h=e[1].trim())}let g,_=u.match(/<meta\s+name=["']theme["']\s+content=["']([^"']+)["']/i);if(_){let e=_[1].trim();e&&(g=e)}!g&&t.theme&&(g=t.theme);let v=z(u),y=ce(u);return t.onProgress?.({stage:`done`,progress:1,message:e(`完成`),accumulated:u}),{markdown:t.markdown,html:t.kind===`ppt`?U(G(R(u))):t.kind===`mindmap`?B(G(R(u))):G(R(u)),concept:h,theme:g,plainText:v,diagram:y,repair:p.changed?{truncated:f===`length`||f===`max_tokens`,repairs:p.repairs}:void 0}}var J=[`定义 / 概念辨析`,`典型例子 / 应用场景`,`对比 / 分类`,`深入应用 / 实战技巧`,`反例 / 常见误区`,`总结归纳 / 速记口诀`];function Y(e){let t=e.match(/^[ \t]*#{1,6}[ \t]+([^\n]+)$/m);if(t)return t[1].replace(/[*_`~#]/g,``).trim()||void 0}async function X(t,n){if(!r.isConfigured(`aiAppendLearningCardSet`))throw Error(e(`AI 未配置:请先在 Settings 中填写 API Key`));let i=(n.material??``).trim(),o=n.titleHint?.trim()??``,s=n.existingTitles.length>0?n.existingTitles.slice(-60).map((e,t)=>`${t+1}. ${e}`).join(`
 `)+`
 `:`（无）
-`,c=L(),l=ue(t.kind),u=`你是教学写作助手。基于用户提供的「资料」生成 1 张学习卡片（纯 markdown）。
+`,c=I(),l=de(t.kind),u=`你是教学写作助手。基于用户提供的「资料」生成 1 张学习卡片（纯 markdown）。
 【输出格式】直接输出一段 markdown 学习内容。**不要 JSON、不要 HTML、不要 Markdown 代码块围栏、不要思考块、不要任何解释/元说明。**
 【必须】第一行是一个 markdown 一级标题「# 标题」，这一行会被用作卡片标题；其余内容紧随其后。
 【内容质量】用 # ## ### 分级 + 列表 + 引用 + 表格等把要点讲清楚，${c}。\n【绝对禁止】输出包裹用的 \`\`\`markdown 围栏，不要以任何"结尾标记"结尾。`,d=i?`# 资料\n"""${i.slice(0,8e3)}"""`:`# 资料
@@ -593,7 +941,7 @@ ${c.trim()}`),d}function L(){let e=r.getConfig(),t=e.cardMarkdownMinLength??1500
 以下是目标学习卡片集已有卡片标题,请避免标题或语义高度相似:
 ${s}
 ${h}
-请直接输出 markdown 内容。`;n.onProgress?.({stage:`requesting`,progress:.1,message:e(`第 {v1}/{v2} 张:向 AI 发送请求…`,{v1:t.index,v2:t.total}),accumulated:``});let _=0,y=!0,b=``;b=(await r.chatCompletion({stream:!0,_module:`aiAppendLearningCardSet`,messages:[{role:`system`,content:u},{role:`user`,content:g}],temperature:.7,max_tokens:65536,thinking:n.thinking,onDelta:(r,i)=>{b=i;let a=Date.now();if(y){y=!1,_=a,n.onProgress?.({stage:`streaming`,progress:.2,message:e(`第 {v1}/{v2} 张:AI 开始返回…`,{v1:t.index,v2:t.total}),accumulated:b});return}if(a-_<300)return;_=a;let o=Math.min(1,b.length/8e3);n.onProgress?.({stage:`streaming`,progress:.2+o*.7,message:e(`第 {v1}/{v2} 张:接收中（{v3} 字）…`,{v1:t.index,v2:t.total,v3:b.length}),accumulated:b})}},{signal:n.signal,timeoutMs:9e5})).text,n.onProgress?.({stage:`validating`,progress:.95,message:e(`第 {v1}/{v2} 张:校验输出…`,{v1:t.index,v2:t.total}),accumulated:b});let x=b.trim();if(x.length<30)throw Error(e(`第 {v1} 张 AI 输出的 markdown 过短({v2} 字)`,{v1:t.index,v2:x.length}));let S=new Blob([x]).size;if(S>1e6)throw Error(e(`第 {v1} 张「{v2}…」markdown 过大({v3} KB)`,{v1:t.index,v2:x.slice(0,8),v3:(S/1024).toFixed(0)}));let C=t.title??le(x)??`学习卡片 ${t.index}`;if(n.onProgress?.({stage:`done`,progress:1,message:e(`第 {v1}/{v2} 张:完成`,{v1:t.index,v2:t.total}),accumulated:b}),t.kind===`markdown`)return{title:C,kind:`markdown`,markdown:x};let w=a.has(t.kind)?v():void 0,T=await J({kind:t.kind,markdown:x,title:C,theme:w,signal:n.signal,thinking:n.thinking});return{title:C,kind:t.kind,markdown:x,html:T.html,theme:T.theme,concept:T.concept,plainText:T.plainText,draft:T.draft}}function ue(e){return i[e]?.fullLabel??e}function Z(e,t=`markdown`){let n=[];for(let r=0;r<e;r++)n.push({index:r+1,total:e,kind:t,angle:Y[r%Y.length]});for(let e=n.length-1;e>0;e--){let t=Math.floor(Math.random()*(e+1));[n[e],n[t]]=[n[t],n[e]]}return n.forEach((e,t)=>e.index=t+1),n}function Q(t,n=[]){let r=c(t);if(!r){let n=t.slice(0,300).replace(/\s+/g,` `);throw Error(e(`无法解析为 JSON。原回复前 300 字：「{v1}」`,{v1:n}))}let i=Array.isArray(r.cards)?r.cards:[],a=new Set(n.map(e=>e.trim()).filter(Boolean)),o=new Set,s=[];return i.forEach(e=>{if(!e||typeof e!=`object`)return;let t=e,n=typeof t.title==`string`?t.title.trim():``;if(!n||o.has(n)||a.has(n))return;o.add(n);let r=typeof t.angle==`string`&&t.angle.trim()?t.angle.trim().slice(0,40):Y[s.length%Y.length];s.push({title:n,angle:r})}),s}var de=`你是教学规划助手。用户要根据一段「资料」把内容拆成 N 张学习卡片，请先规划每张卡片的「标题」。
+请直接输出 markdown 内容。`;n.onProgress?.({stage:`requesting`,progress:.1,message:e(`第 {v1}/{v2} 张:向 AI 发送请求…`,{v1:t.index,v2:t.total}),accumulated:``});let _=0,y=!0,b=``;b=(await r.chatCompletion({stream:!0,_module:`aiAppendLearningCardSet`,messages:[{role:`system`,content:u},{role:`user`,content:g}],temperature:.7,max_tokens:65536,thinking:n.thinking,onDelta:(r,i)=>{b=i;let a=Date.now();if(y){y=!1,_=a,n.onProgress?.({stage:`streaming`,progress:.2,message:e(`第 {v1}/{v2} 张:AI 开始返回…`,{v1:t.index,v2:t.total}),accumulated:b});return}if(a-_<300)return;_=a;let o=Math.min(1,b.length/8e3);n.onProgress?.({stage:`streaming`,progress:.2+o*.7,message:e(`第 {v1}/{v2} 张:接收中（{v3} 字）…`,{v1:t.index,v2:t.total,v3:b.length}),accumulated:b})}},{signal:n.signal,timeoutMs:9e5})).text,n.onProgress?.({stage:`validating`,progress:.95,message:e(`第 {v1}/{v2} 张:校验输出…`,{v1:t.index,v2:t.total}),accumulated:b});let x=b.trim();if(x.length<30)throw Error(e(`第 {v1} 张 AI 输出的 markdown 过短({v2} 字)`,{v1:t.index,v2:x.length}));let S=new Blob([x]).size;if(S>1e6)throw Error(e(`第 {v1} 张「{v2}…」markdown 过大({v3} KB)`,{v1:t.index,v2:x.slice(0,8),v3:(S/1024).toFixed(0)}));let C=t.title??Y(x)??`学习卡片 ${t.index}`;if(n.onProgress?.({stage:`done`,progress:1,message:e(`第 {v1}/{v2} 张:完成`,{v1:t.index,v2:t.total}),accumulated:b}),t.kind===`markdown`)return{title:C,kind:`markdown`,markdown:x};let w=a.has(t.kind)?v():void 0,T=await q({kind:t.kind,markdown:x,title:C,theme:w,signal:n.signal,thinking:n.thinking});return{title:C,kind:t.kind,markdown:x,html:T.html,theme:T.theme,concept:T.concept,plainText:T.plainText,draft:T.draft}}function de(e){return i[e]?.fullLabel??e}function Z(e,t=`markdown`){let n=[];for(let r=0;r<e;r++)n.push({index:r+1,total:e,kind:t,angle:J[r%J.length]});for(let e=n.length-1;e>0;e--){let t=Math.floor(Math.random()*(e+1));[n[e],n[t]]=[n[t],n[e]]}return n.forEach((e,t)=>e.index=t+1),n}function Q(t,n=[]){let r=c(t);if(!r){let n=t.slice(0,300).replace(/\s+/g,` `);throw Error(e(`无法解析为 JSON。原回复前 300 字：「{v1}」`,{v1:n}))}let i=Array.isArray(r.cards)?r.cards:[],a=new Set(n.map(e=>e.trim()).filter(Boolean)),o=new Set,s=[];return i.forEach(e=>{if(!e||typeof e!=`object`)return;let t=e,n=typeof t.title==`string`?t.title.trim():``;if(!n||o.has(n)||a.has(n))return;o.add(n);let r=typeof t.angle==`string`&&t.angle.trim()?t.angle.trim().slice(0,40):J[s.length%J.length];s.push({title:n,angle:r})}),s}var fe=`你是教学规划助手。用户要根据一段「资料」把内容拆成 N 张学习卡片，请先规划每张卡片的「标题」。
 【输出格式】严格 JSON 对象，不要任何解释、不要 Markdown 代码块、不要 thinking 标签。
 JSON 顶层结构：
   { "cards": [ { "title": "..." }, ... ] }
@@ -607,9 +955,9 @@ JSON 顶层结构：
 【必须】第一个字符是 {，最后一个字符是 }。`;async function $(t){if(!r.isConfigured(`aiAppendLearningCardSet`))throw Error(e(`AI 未配置：请先在 Settings 中填写 API Key`));let n=Math.max(1,Math.min(25,Math.floor(t.cardCount)||1)),i=(t.sourceText??``).trim(),a=(t.existingTitles??[]).slice(-60),o=a.length>0?a.map((e,t)=>`${t+1}. ${e}`).join(`
 `)+`
 `:`（无）
-`,s=de.replace("${cardCount}",String(n)).replace("${existingTitlesBlock}",o),c=t.titleHint?.trim()?`\n【用户提示的标题方向】${t.titleHint.trim()}（仅作参考）`:``,l=`${i?`# 资料\n"""${i.slice(0,12e3)}"""`:`# 资料
+`,s=fe.replace("${cardCount}",String(n)).replace("${existingTitlesBlock}",o),c=t.titleHint?.trim()?`\n【用户提示的标题方向】${t.titleHint.trim()}（仅作参考）`:``,l=`${i?`# 资料\n"""${i.slice(0,12e3)}"""`:`# 资料
 （用户未提供）
 请根据「标题提示」围绕该主题规划不同侧面的卡片。`}${c}
 ${t.customInstruction?.trim()?`\n【用户自定义规则】（最高优先级，必须严格遵守）\n${t.customInstruction.trim()}\n`:``}
-请按 system prompt 规划**正好 ${n} 个互不重复**的卡片标题。`;t.onProgress?.(`正在规划 N 个不重复的卡片标题…`);let u=0,d=!0,f=``;return f=(await r.chatCompletion({stream:!0,_module:`aiAppendLearningCardSet`,messages:[{role:`system`,content:s},{role:`user`,content:l}],temperature:.7,max_tokens:4096,thinking:t.thinking,onDelta:(e,n)=>{f=n;let r=Date.now();if(d){d=!1,u=r,t.onProgress?.(`规划中:AI 返回标题…`);return}r-u<300||(u=r,t.onProgress?.(`规划中:接收标题（${f.length} 字）…`))}},{signal:t.signal,timeoutMs:12e4})).text,t.onProgress?.(`规划校验完成,开始逐张生成…`),Q(f,a)}async function fe(n){if(!r.isConfigured(`aiAppendLearningCardSet`))throw Error(e(`AI 未配置:请先在 Settings 中填写 API Key`));let i=Math.max(1,Math.min(25,Math.floor(n.cardCount)||1));if(!(n.sourceText??``).trim()&&!n.titleHint?.trim())throw Error(e(`资料文本或标题提示至少填一项`));let a=(n.existingTitles??[]).slice(),o=n.kind??`markdown`,s=(e,t)=>{n.onProgress?.({doneCount:e,totalCount:i,message:t})};s(0,`准备生成 ${i} 张学习卡片${i>=2?`(两阶段)`:`(单卡直接生成)`}…`);let{adaptiveRunWorkerPool:c}=await t(async()=>{let{adaptiveRunWorkerPool:e}=await import(`./adaptiveWorkerPool-C5ZQ0cOR.js`).then(e=>e.n);return{adaptiveRunWorkerPool:e}},__vite__mapDeps([0,1,2]),import.meta.url),l;if(i<=1)l=Z(1,o).map(e=>({title:``,angle:e.angle})),s(0,`单张卡片无需规划,直接生成…`);else try{l=await $({sourceText:n.sourceText,titleHint:n.titleHint,cardCount:i,existingTitles:a,signal:n.signal,...n.thinking===void 0?{}:{thinking:n.thinking},...n.customInstruction===void 0?{}:{customInstruction:n.customInstruction},onProgress:e=>s(0,e)})}catch(e){if(n.signal.aborted)throw e;let t=e instanceof Error?e.message:String(e);console.warn(`[learningCardsInParallel] Phase-1 规划失败,退回自动角度分配:${t}`),l=Z(i,o).map(e=>({title:``,angle:e.angle})),s(0,`AI 规划失败(${t.split(`
-`)[0].slice(0,30)}),退回自动角度分配…`)}if(l.length===0)throw Error(`无法规划卡片标题，请换一段资料或调整标题后重试`);let u=l.map((e,t)=>({index:t+1,total:Math.min(i,l.length),kind:o,title:e.title||void 0,angle:e.angle||Y[t%Y.length]}));s(0,i<=1?`开始生成单张学习卡片…`:`已规划 ${u.length} 个互不重复的标题,开始逐张生成…`);let d={count:0},f=n.onBackoff??(e=>{d.count=e.attempt,console.warn(`[learningCardsInParallel] ${e.reason}`)}),{settled:p}=await c({items:u,signal:n.signal,startConcurrency:n.startConcurrency??5,maxConcurrency:n.maxConcurrency??10,onBackoff:f,onItemError:(e,t,n)=>{let r=n instanceof Error?n.message:String(n);console.warn(`[learningCardsInParallel] 第 ${e.index} 张失败:${r}`)},onProgress:(e,t)=>{s(e,`进度 ${e}/${t}${d.count>0?`(已自适应 ${d.count} 次)`:``}`)},worker:(e,t,r)=>X(e,{material:n.sourceText,titleHint:n.titleHint,existingTitles:a,signal:r,...n.thinking===void 0?{}:{thinking:n.thinking},...n.customInstruction===void 0?{}:{customInstruction:n.customInstruction}})}),m=[],h=[];for(let e of p){if(!e.result.ok){let t=e.result.error instanceof Error?e.result.error.message:String(e.result.error);h.push(`第 ${e.item.index} 张生成失败:${t}`);continue}let t=e.result.result;if(!t.title||!t.markdown){h.push(`第 ${e.item.index} 张产物字段缺失(title/markdown 为空)`);continue}m.push({title:t.title,kind:t.kind??`markdown`,markdown:t.markdown,html:t.html,theme:t.theme,concept:t.concept,plainText:t.plainText})}if(m.length===0)throw Error(h[0]??`AI 生成的所有卡片都失败,请换个资料或检查网络`);return{cards:m,warnings:h}}export{b as C,C as S,M as _,X as a,F as b,q as c,H as d,B as f,A as g,j as h,Y as i,U as l,z as m,$ as n,Z as o,re as p,Q as r,J as s,fe as t,V as u,I as v,v as w,x,L as y};
+请按 system prompt 规划**正好 ${n} 个互不重复**的卡片标题。`;t.onProgress?.(`正在规划 N 个不重复的卡片标题…`);let u=0,d=!0,f=``;return f=(await r.chatCompletion({stream:!0,_module:`aiAppendLearningCardSet`,messages:[{role:`system`,content:s},{role:`user`,content:l}],temperature:.7,max_tokens:4096,thinking:t.thinking,onDelta:(e,n)=>{f=n;let r=Date.now();if(d){d=!1,u=r,t.onProgress?.(`规划中:AI 返回标题…`);return}r-u<300||(u=r,t.onProgress?.(`规划中:接收标题（${f.length} 字）…`))}},{signal:t.signal,timeoutMs:12e4})).text,t.onProgress?.(`规划校验完成,开始逐张生成…`),Q(f,a)}async function pe(n){if(!r.isConfigured(`aiAppendLearningCardSet`))throw Error(e(`AI 未配置:请先在 Settings 中填写 API Key`));let i=Math.max(1,Math.min(25,Math.floor(n.cardCount)||1));if(!(n.sourceText??``).trim()&&!n.titleHint?.trim())throw Error(e(`资料文本或标题提示至少填一项`));let a=(n.existingTitles??[]).slice(),o=n.kind??`markdown`,s=(e,t)=>{n.onProgress?.({doneCount:e,totalCount:i,message:t})};s(0,`准备生成 ${i} 张学习卡片${i>=2?`(两阶段)`:`(单卡直接生成)`}…`);let{adaptiveRunWorkerPool:c}=await t(async()=>{let{adaptiveRunWorkerPool:e}=await import(`./adaptiveWorkerPool-C5ZQ0cOR.js`).then(e=>e.n);return{adaptiveRunWorkerPool:e}},__vite__mapDeps([0,1,2]),import.meta.url),l;if(i<=1)l=Z(1,o).map(e=>({title:``,angle:e.angle})),s(0,`单张卡片无需规划,直接生成…`);else try{l=await $({sourceText:n.sourceText,titleHint:n.titleHint,cardCount:i,existingTitles:a,signal:n.signal,...n.thinking===void 0?{}:{thinking:n.thinking},...n.customInstruction===void 0?{}:{customInstruction:n.customInstruction},onProgress:e=>s(0,e)})}catch(e){if(n.signal.aborted)throw e;let t=e instanceof Error?e.message:String(e);console.warn(`[learningCardsInParallel] Phase-1 规划失败,退回自动角度分配:${t}`),l=Z(i,o).map(e=>({title:``,angle:e.angle})),s(0,`AI 规划失败(${t.split(`
+`)[0].slice(0,30)}),退回自动角度分配…`)}if(l.length===0)throw Error(`无法规划卡片标题，请换一段资料或调整标题后重试`);let u=l.map((e,t)=>({index:t+1,total:Math.min(i,l.length),kind:o,title:e.title||void 0,angle:e.angle||J[t%J.length]}));s(0,i<=1?`开始生成单张学习卡片…`:`已规划 ${u.length} 个互不重复的标题,开始逐张生成…`);let d={count:0},f=n.onBackoff??(e=>{d.count=e.attempt,console.warn(`[learningCardsInParallel] ${e.reason}`)}),{settled:p}=await c({items:u,signal:n.signal,startConcurrency:n.startConcurrency??5,maxConcurrency:n.maxConcurrency??10,onBackoff:f,onItemError:(e,t,n)=>{let r=n instanceof Error?n.message:String(n);console.warn(`[learningCardsInParallel] 第 ${e.index} 张失败:${r}`)},onProgress:(e,t)=>{s(e,`进度 ${e}/${t}${d.count>0?`(已自适应 ${d.count} 次)`:``}`)},worker:(e,t,r)=>X(e,{material:n.sourceText,titleHint:n.titleHint,existingTitles:a,signal:r,...n.thinking===void 0?{}:{thinking:n.thinking},...n.customInstruction===void 0?{}:{customInstruction:n.customInstruction}})}),m=[],h=[];for(let e of p){if(!e.result.ok){let t=e.result.error instanceof Error?e.result.error.message:String(e.result.error);h.push(`第 ${e.item.index} 张生成失败:${t}`);continue}let t=e.result.result;if(!t.title||!t.markdown){h.push(`第 ${e.item.index} 张产物字段缺失(title/markdown 为空)`);continue}m.push({title:t.title,kind:t.kind??`markdown`,markdown:t.markdown,html:t.html,theme:t.theme,concept:t.concept,plainText:t.plainText})}if(m.length===0)throw Error(h[0]??`AI 生成的所有卡片都失败,请换个资料或检查网络`);return{cards:m,warnings:h}}export{C,x as S,v as T,j as _,X as a,I as b,K as c,H as d,se as f,M as g,R as h,J as i,U as l,ie as m,$ as n,Z as o,z as p,Q as r,q as s,pe as t,V as u,N as v,b as w,P as x,F as y};
