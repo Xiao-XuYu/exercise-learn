@@ -14,6 +14,24 @@ const CACHE = 'app-shell';
 const NETWORK_TIMEOUT_MS = 4000;
 const MAX_ENTRIES = 8;
 
+// GitHub Pages 没有自定义响应头：给导航响应补 COOP/COEP，crossOriginIsolated
+// 才能为 true（WebContainers 依赖）。status 0（opaque）不能重建。
+const COI_HEADERS = {
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'credentialless',
+};
+
+function withCoiHeaders(response) {
+  if (response.status === 0) return response;
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(COI_HEADERS)) headers.set(key, value);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.mode !== 'navigate') return;
   event.respondWith(navigationNetworkFirst(event.request));
@@ -28,10 +46,10 @@ async function navigationNetworkFirst(request) {
     credentials: 'same-origin',
   }).then(async (response) => {
     if (response.ok) {
-      await cache.put(key, response.clone());
+      await cache.put(key, withCoiHeaders(response.clone()));
       await trim(cache);
     }
-    return response;
+    return withCoiHeaders(response);
   });
   network.catch(() => {});
 
@@ -39,7 +57,7 @@ async function navigationNetworkFirst(request) {
     return await withTimeout(network, NETWORK_TIMEOUT_MS);
   } catch {
     const cached = await cache.match(key);
-    if (cached) return cached;
+    if (cached) return withCoiHeaders(cached);
     return network;
   }
 }
