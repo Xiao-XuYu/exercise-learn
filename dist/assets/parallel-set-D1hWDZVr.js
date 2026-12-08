@@ -181,40 +181,40 @@ JSON 必须是合法的对象，字段：
 - "keyPoints": 数量由素材的核心要点决定，须覆盖素材全部要点。每项 { "label": ≤ 12 字的要点短名, "question": 引导学习者说出该要点的问题（1-2 句）, "hint": 卡住时给的方向提示（不含答案）, "answer": 该要点的完整准确参考说法（仅后台判定用，绝不直接展示给学习者） }。顺序按「学习者能自然先说出的顺序」排列（直觉/现象 → 术语 → 机制 → 边界）。
 - "misconceptions": 常见误解（没有可省略，每条 ≤ 40 字）。
 【内容】100% 基于素材：主题、问题、要点、答案、误解都来自素材，不得编造素材里没有的内容。
-【约束】满足 system prompt 的通用输出约束（以 <!doctype html> 开头等）；question 只能是问题，不得包含答案暗示；hint 只给思考方向；HTML 正文与注释块外不得出现任何 answer 原文；JSON 里不得写注释；JSON 块内不得夹带任何 JSON 之外的文字。`},de={ppt:`每页承载一个主张并给出支撑；页数与讲解顺序由素材决定，不为凑数拆页。`,reveal:`每章先抛问题，再给答案与依据；章数与追问顺序由素材决定。`,pretty:`每模块一个核心主张 + 一个例证或类比；模块数与排列由素材决定。`,eli5:`只讲素材里最核心的概念，讲几个由素材决定；用生活比喻 + 小故事讲透，不塞次要细节。`,eli_ms:`每个知识点 = 正式术语 + 大白话 + 日常类比 + 一个易错点；知识点数与顺序由素材决定。`,eli_eng:`每个技术要点 = 定义或机制 + 流程/伪代码 + 例子 + 边界条件；数量与顺序由素材决定。`,parable:`硬契约三段都要有：寓言映射表（角色 / 场景 ↔ 概念要素）+ 寓言正文（篇幅由概念复杂度决定，不出现概念名）+ 逐段对应解释。`,feynman:`硬契约四段式：① 一句话选题 ② 最小步骤（类比 + 例子）③ 漏洞问答 ④ 简化复述；每段条数由素材决定，缺段可合并。`,granny:`每个要点用一个「你就想啊，……」式场景小故事讲清，并以一句小结论收束；故事数与结尾鼓励长短由素材决定。`,adhd:`小块推进：能独立理解的一小块一停，每块 = 一句话主题 + 正文 + 一个具体例子；自评问题覆盖主要块即可。`,archify:`硬契约：先列实体 / 步骤 / 阶段 / 关系清单（覆盖全部实体，标层级或依赖方向），结果必须能直接落成 tree 或 graph；数量由素材决定。`,agentHtml:`信息原型（报告 / 仪表盘 / 对比 / 时间线 / 检查器等）由素材决定；有数值才放指标，能表格化/图表化的才列表。`,htmlify:`文档或演示模式由素材决定；只放素材撑得起的组件（矩阵 / 时间线 / 对比等），条目数由素材决定。`,chalkboard:`每区一个结论 + 推导过程（公式 / 例子 / 步骤）；分区数由素材决定，素材不需要的讲解环节可省略。`,ohMyAgent:`硬契约面板：代码变更型按 背景 → 直觉 → 分步讲解 → 测验 组织；主题型先直答再分节；节数与测验题量由素材决定。`,mindmap:`硬契约：纯层级树（中心主题 ≤15 字 → 一级分支 → 多层子节点），节点 ≤12 字短语；节点数随素材展开，素材薄就少写。`,diagram:`硬契约：tree 或 graph 形态的关系图，节点 label ≤12 字、detail 长短由内容决定，节点与边必须覆盖素材全部核心要点；数量由素材决定。`,fast:`FAST 七步槽位必须填满：单一技能 / 可验收目标 / 诚实裁判 / 基本功 / 10 分钟首试 / 专注点 / 回忆点 / 当天实战 / 复习节奏 / 纠正次数目标 / 验收标准 / 新手陷阱 / 心态；清单条数由素材决定。`,socratic:`硬契约：由浅入深的引导问题，每题含提示与标准答案（答案只进后台数据、不展示）；问题数由素材要点决定，误解有则列。`},fe=[`→ ④ 可选一句自测：「不看图能否复述这条链路？」`,`→ ③ 结尾一条「自测」提示（合页能否复述）。`,`→ ⑤ 结尾一行「自测」提示（合页能否复述要点）。`];function pe(e){let t=e;for(let e of fe)t=t.split(e).join(``);return t}function F(e,t,n=o()){let r=ue[e];if(!r)return``;let i=r(t);return n.structureMode===`kindAware`?pe(i):i}function I(e,t=o()){return t.structureMode===`kindAware`?de[e]??``:``}function L(e,t){return e?e.length>t?e.slice(0,t)+`…`:e:``}function R(e,t,n={}){let{title:r,theme:i,conceptHint:l,sourceCards:f,customPrompt:p,customInstruction:m}=n,h=n.gen??o(),g=n.ignoreSourceGating?{title:r?.trim()??``,markdown:t}:d(h,{title:r,markdown:t}),_=L(g.markdown,6e3),v=g.title,y=``;if(e===`markdown`)y=`# 学习卡片原始 markdown
+【约束】满足 system prompt 的通用输出约束（以 <!doctype html> 开头等）；question 只能是问题，不得包含答案暗示；hint 只给思考方向；HTML 正文与注释块外不得出现任何 answer 原文；JSON 里不得写注释；JSON 块内不得夹带任何 JSON 之外的文字。`},de={ppt:`每页承载一个主张并给出支撑；页数与讲解顺序由素材决定，不为凑数拆页。`,reveal:`每章先抛问题，再给答案与依据；章数与追问顺序由素材决定。`,pretty:`每模块一个核心主张 + 一个例证或类比；模块数与排列由素材决定。`,eli5:`只讲素材里最核心的概念，讲几个由素材决定；用生活比喻 + 小故事讲透，不塞次要细节。`,eli_ms:`每个知识点 = 正式术语 + 大白话 + 日常类比 + 一个易错点；知识点数与顺序由素材决定。`,eli_eng:`每个技术要点 = 定义或机制 + 流程/伪代码 + 例子 + 边界条件；数量与顺序由素材决定。`,parable:`硬契约三段都要有：寓言映射表（角色 / 场景 ↔ 概念要素）+ 寓言正文（篇幅由概念复杂度决定，不出现概念名）+ 逐段对应解释。`,feynman:`硬契约四段式：① 一句话选题 ② 最小步骤（类比 + 例子）③ 漏洞问答 ④ 简化复述；每段条数由素材决定，缺段可合并。`,granny:`每个要点用一个「你就想啊，……」式场景小故事讲清，并以一句小结论收束；故事数与结尾鼓励长短由素材决定。`,adhd:`小块推进：能独立理解的一小块一停，每块 = 一句话主题 + 正文 + 一个具体例子；自评问题覆盖主要块即可。`,archify:`硬契约：先列实体 / 步骤 / 阶段 / 关系清单（覆盖全部实体，标层级或依赖方向），结果必须能直接落成 tree 或 graph；数量由素材决定。`,agentHtml:`信息原型（报告 / 仪表盘 / 对比 / 时间线 / 检查器等）由素材决定；有数值才放指标，能表格化/图表化的才列表。`,htmlify:`文档或演示模式由素材决定；只放素材撑得起的组件（矩阵 / 时间线 / 对比等），条目数由素材决定。`,chalkboard:`每区一个结论 + 推导过程（公式 / 例子 / 步骤）；分区数由素材决定，素材不需要的讲解环节可省略。`,ohMyAgent:`硬契约面板：代码变更型按 背景 → 直觉 → 分步讲解 → 测验 组织；主题型先直答再分节；节数与测验题量由素材决定。`,mindmap:`硬契约：纯层级树（中心主题 ≤15 字 → 一级分支 → 多层子节点），节点 ≤12 字短语；节点数随素材展开，素材薄就少写。`,diagram:`硬契约：tree 或 graph 形态的关系图，节点 label ≤12 字、detail 长短由内容决定，节点与边必须覆盖素材全部核心要点；数量由素材决定。`,fast:`FAST 七步槽位必须填满：单一技能 / 可验收目标 / 诚实裁判 / 基本功 / 10 分钟首试 / 专注点 / 回忆点 / 当天实战 / 复习节奏 / 纠正次数目标 / 验收标准 / 新手陷阱 / 心态；清单条数由素材决定。`,socratic:`硬契约：由浅入深的引导问题，每题含提示与标准答案（答案只进后台数据、不展示）；问题数由素材要点决定，误解有则列。`},fe=[`→ ④ 可选一句自测：「不看图能否复述这条链路？」`,`→ ③ 结尾一条「自测」提示（合页能否复述）。`,`→ ⑤ 结尾一行「自测」提示（合页能否复述要点）。`];function pe(e){let t=e;for(let e of fe)t=t.split(e).join(``);return t}function F(e,t,n=o()){let r=ue[e];if(!r)return``;let i=r(t);return n.structureMode===`kindAware`?pe(i):i}function I(e,t=o()){return t.structureMode===`kindAware`?de[e]??``:``}function L(e,t){return e?e.length>t?e.slice(0,t)+`…`:e:``}function R(e,t,r={}){let{title:i,theme:l,conceptHint:f,sourceCards:p,customPrompt:m,customInstruction:h}=r,g=r.gen??o(),_=r.ignoreSourceGating?{title:i?.trim()??``,markdown:t}:d(g,{title:i,markdown:t}),v=L(_.markdown,6e3),y=_.title,b=``;if(e===`markdown`)b=`# 学习卡片原始 markdown
 
-${_||(v?`（用户未提供 markdown，以下为卡片标题：\n> ${v}\n请基于该主题写一篇高质量学习笔记。）`:`（空）`)}
+${v||(y?`（用户未提供 markdown，以下为卡片标题：\n> ${y}\n请基于该主题写一篇高质量学习笔记。）`:`（空）`)}
 
 # 任务
-${a(h)}${c(h)?`
+${a(g)}${c(g)?`
 
-`+c(h):``}`;else if(e===`custom`)y=`# 任务（自定义要求，最高优先级）
-${p?.trim()||(v?`基于卡片标题「${v}」制作一张精美、自包含的网页学习卡片。`:`根据以下素材制作一张精美、自包含的网页学习卡片。`)}
+`+c(g):``}`;else if(e===`custom`)b=`# 任务（自定义要求，最高优先级）
+${m?.trim()||(y?`基于卡片标题「${y}」制作一张精美、自包含的网页学习卡片。`:`根据以下素材制作一张精美、自包含的网页学习卡片。`)}
 
 # 素材（作为网页内容依据）
-${_||(v?`（用户未提供 markdown，以下为卡片标题：\n> ${v}\n请围绕该主题组织网页内容。）`:`（空）`)}${f&&f.length>0?`\n# 同集内其它学习卡片（作为素材参考）\n${f.map((e,t)=>`${t+1}. 《${e.title}》\n${L(e.markdown,1200)}`).join(`
+${v||(y?`（用户未提供 markdown，以下为卡片标题：\n> ${y}\n请围绕该主题组织网页内容。）`:`（空）`)}${p&&p.length>0?`\n# 同集内其它学习卡片（作为素材参考）\n${p.map((e,t)=>`${t+1}. 《${e.title}》\n${L(e.markdown,1200)}`).join(`
 
-`)}\n`:``}`;else if(e===`answer`)y=A(_,{title:v,sourceCards:f});else{let t=f&&f.length>0?`\n# 同集内其它学习卡片（作为追加素材参考）\n${f.map((e,t)=>`${t+1}. 《${e.title}》\n${L(e.markdown,1200)}`).join(`
+`)}\n`:``}`;else if(e===`answer`)b=A(v,{title:y,sourceCards:p});else{let t=p&&p.length>0?`\n# 同集内其它学习卡片（作为追加素材参考）\n${p.map((e,t)=>`${t+1}. 《${e.title}》\n${L(e.markdown,1200)}`).join(`
 
-`)}\n`:``,n=_;!n&&v?n=`（用户未提供 markdown，以下为卡片标题：\n> ${v}\n请基于该主题生成内容。）`:n||=`（空）`;let r=F(e,_,h),a=I(e,h),o=a?`\n\n# 内容骨架（按下方身份与硬契约重新组织素材：可合并、删减、改序；不要照搬原 markdown 的章节顺序与段落划分。要点 / 分块数量与顺序由素材信息量决定，骨架未写死的一律自由发挥）\n${a}\n`:``,s=``;i&&(s=`
-# 主题（${i}）
+`)}\n`:``,r=v;!r&&y?r=`（用户未提供 markdown，以下为卡片标题：\n> ${y}\n请基于该主题生成内容。）`:r||=`（空）`;let i=F(e,v,g),a=I(e,g),o=a?`\n\n# 内容骨架（按下方身份与硬契约重新组织素材：可合并、删减、改序；不要照搬原 markdown 的章节顺序与段落划分。要点 / 分块数量与顺序由素材信息量决定，骨架未写死的一律自由发挥）\n${a}\n`:``,s=``;l&&n.has(e)&&(s=`
+# 主题（${l}）
 - 这是一个独特的主题场景描述（从 67 万主题池中随机抽取）；请围绕这个主题自由发挥视觉风格
 - 配色 / 字体 / 背景纹理 / 装饰元素 / 动画风格都按你的判断决定，不局限于固定色板
-- 在生成的 HTML <head> 里加 <meta name="theme" content="${i}"> 把这个主题名报回来
-- 如 kind=parable：concept 由用户单独提示（见下方），主题只决定视觉风格与叙事氛围`);let c=l?`\n（用户提示的概念方向：${l}，仅作参考）`:``,u=e===`parable`?`
+- 在生成的 HTML <head> 里加 <meta name="theme" content="${l}"> 把这个主题名报回来
+- 如 kind=parable：concept 由用户单独提示（见下方），主题只决定视觉风格与叙事氛围`);let c=e===`parable`&&f?`\n（用户提示的概念方向：${f}，仅作参考）`:``,u=e===`parable`?`
 # 概念回报（必须）
 - 在生成的 HTML <head> 里加一行 <meta name="concept" content="这里填核心概念名">
-`+(l?`- content 用「${l}」（用户已指定）`:`- content 用你在「## 概念解释」里给出的学术概念名，简短即可`)+`
-- 这行 meta 是前端读取 concept 字段的唯一来源，漏掉会导致概念名丢失`:``;y=`# 学习卡片原始 markdown${_?a?`（素材，按下方内容骨架重组；不得新增素材里没有的事实）`:`（基础素材，必须基于它）`:`（用户未填写，以下为卡片标题，仅作参考）`}
+`+(f?`- content 用「${f}」（用户已指定）`:`- content 用你在「## 概念解释」里给出的学术概念名，简短即可`)+`
+- 这行 meta 是前端读取 concept 字段的唯一来源，漏掉会导致概念名丢失`:``;b=`# 学习卡片原始 markdown${v?a?`（素材，按下方内容骨架重组；不得新增素材里没有的事实）`:`（基础素材，必须基于它）`:`（用户未填写，以下为卡片标题，仅作参考）`}
 
-${n}${t}${o}
+${r}${t}${o}
 
 # kind 专属要求
-${r}${c}
+${i}${c}
 # 结构纪律
 - 除本模式结构与用户规则明确要求外，不要自行附加「速记总结」「要点回顾」「自测题」这类固定收尾模块；内容按素材信息量自由组织。
-${s}${u}`.trim()}let b=u(h.richness);b&&(y+=`\n\n${b}`);let x=s(h,m);return x&&(y+=`\n\n# 用户自定义规则（最高优先级，必须严格遵守）
-${x}`),y}function z(){let e=f.getConfig(),t=e.cardMarkdownMinLength??1500,n=e.cardMarkdownMaxLength??3e3;return`内容全面详尽，${Math.max(1,Math.min(t,n))}-${Math.max(1,Math.max(t,n))} 字`}var me=/<!--\s*CARD_PLAINTEXT_START\s*-->([\s\S]*?)<!--\s*CARD_PLAINTEXT_END\s*-->/i;function B(e){return e&&e.replace(/\s*<!--\s*CARD_PLAINTEXT_START\s*-->[\s\S]*?<!--\s*CARD_PLAINTEXT_END\s*-->/gi,``)}function V(e){if(!e)return;let t=e.match(me);if(t)return t[1].replace(/^\s+|\s+$/g,``).replace(/\n{3,}/g,`
+${s}${u}`.trim()}let x=u(g.richness);x&&(b+=`\n\n${x}`);let S=s(g,h);return S&&(b+=`\n\n# 用户自定义规则（最高优先级，必须严格遵守）
+${S}`),b}function z(){let e=f.getConfig(),t=e.cardMarkdownMinLength??1500,n=e.cardMarkdownMaxLength??3e3;return`内容全面详尽，${Math.max(1,Math.min(t,n))}-${Math.max(1,Math.max(t,n))} 字`}var me=/<!--\s*CARD_PLAINTEXT_START\s*-->([\s\S]*?)<!--\s*CARD_PLAINTEXT_END\s*-->/i;function B(e){return e&&e.replace(/\s*<!--\s*CARD_PLAINTEXT_START\s*-->[\s\S]*?<!--\s*CARD_PLAINTEXT_END\s*-->/gi,``)}function V(e){if(!e)return;let t=e.match(me);if(t)return t[1].replace(/^\s+|\s+$/g,``).replace(/\n{3,}/g,`
 
 `)||void 0}function he(e){if(!e||typeof DOMParser>`u`)return``;try{let t=B(e),n=new DOMParser().parseFromString(t,`text/html`);return n.querySelectorAll(`script, style, noscript`).forEach(e=>e.remove()),(n.body?.textContent??``).replace(/\s+/g,` `).trim()}catch{return``}}function H(e){if(!e)return{html:e,repairs:[],changed:!1};let t=[],n=e,r=n.match(/^\s*```(?:html|HTML)?\s*\n?([\s\S]*?)\n?\s*```\s*$/);if(r)n=r[1],t.push(`strip-markdown-fence`);else{let e=[],r=/```(?:html|HTML)?[ \t]*\r?\n?([\s\S]*?)```/g,i;for(;(i=r.exec(n))!==null;)e.push(i[1]);if((n.match(/```/g)||[]).length%2==1){let t=n.lastIndexOf("```"),r=n.slice(t+3);r.trim()&&e.push(r)}let a=e.filter(e=>/<html\b|<!doctype\s+html|<\/html\s*>/i.test(e));a.length>0&&(n=a.reduce((e,t)=>t.length>e.length?t:e),t.push(`extract-html-from-fence`))}/&lt;\/?(?:!doctype|html|head|body|style|script|div|section|article|header|footer|nav|main|aside|h[1-6]|p|ul|ol|li|table|tr|td|th|form|input|button|span|a|img|svg|canvas)\b/i.test(n)&&(n=n.replace(/&lt;/g,`<`).replace(/&gt;/g,`>`).replace(/&quot;/g,`"`).replace(/&apos;/g,`'`).replace(/&#39;/g,`'`),t.push(`unescape-html-entities`));let i=n;n=B(n),n!==i&&t.push(`strip-plaintext-block`);let a=/^\s*<!doctype\s+html/i.test(n),o=/<\/html>/i.test(n),s=/<\/body>/i.test(n);return a?o||(n+=s?`
 </html>`:`
