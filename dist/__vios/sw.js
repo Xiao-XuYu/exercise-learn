@@ -38,7 +38,11 @@ self.addEventListener('fetch', (event) => {
   } catch {
     return;
   }
-  if (!pathname.startsWith(new URL(self.registration.scope).pathname)) return;
+  const scopePath = new URL(self.registration.scope).pathname;
+  if (!pathname.startsWith(scopePath)) return;
+  // 只接管 /__vios/<cardId>/<port>/... 形式的预览地址；sw.js、frame.html 等走网络
+  const segs = pathname.slice(scopePath.length).split('/');
+  if (segs.length < 2 || !segs[0] || !segs[1]) return;
   event.respondWith(handle(event.request));
 });
 
@@ -100,13 +104,27 @@ async function handle(request) {
     }
   }
   headers.set('x-vios', '1');
-  if (!headers.has('cache-control')) headers.set('cache-control', 'no-store');
+  headers.set('cache-control', 'no-store');
+  headers.set('cross-origin-resource-policy', 'same-origin');
+  headers.set('cross-origin-embedder-policy', 'credentialless');
+  headers.set('cross-origin-opener-policy', 'same-origin');
 
   const status =
     typeof payload.status === 'number' && payload.status >= 200 && payload.status <= 599
       ? payload.status
       : 200;
-  return new Response(request.method === 'HEAD' ? null : typeof payload.body === 'string' ? payload.body : '', {
+  let responseBody = null;
+  if (request.method !== 'HEAD') {
+    if (payload.base64 && typeof payload.body === 'string') {
+      const bin = atob(payload.body);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      responseBody = bytes;
+    } else {
+      responseBody = typeof payload.body === 'string' ? payload.body : '';
+    }
+  }
+  return new Response(responseBody, {
     status,
     headers,
   });
