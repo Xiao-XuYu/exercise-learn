@@ -78,6 +78,12 @@ import{i as e}from"./mindmapStyle-DbFS4HiA.js";var t=`<!--learnmind-engine:1-->`
     var out = [];
     for (var i = 0; i < ul.children.length; i++) {
       var li = ul.children[i];
+      if (li.tagName === 'UL') {
+        // AI 偶尔在根 ul 下多套一层裸 ul：视作同级容器，展开合并
+        var merged = parseUl(li, depth);
+        for (var mi = 0; mi < merged.length; mi++) out.push(merged[mi]);
+        continue;
+      }
       if (li.tagName !== 'LI') continue;
       var sub = null;
       for (var j = 0; j < li.children.length; j++) {
