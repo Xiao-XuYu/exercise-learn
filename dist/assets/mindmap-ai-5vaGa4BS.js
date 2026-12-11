@@ -1,4 +1,4 @@
-import{n as e}from"./i18n-Bp-Ryz1S.js";import{d as t}from"./llm-itOeJ0J8.js";var n=`你是思维导图内容助手。用户给你一张导图的现有结构（ul 嵌套列表）与一条修改指令。
+import{n as e}from"./i18n-Bp-Ryz1S.js";import{d as t}from"./llm-CSJgtOnq.js";var n=`你是思维导图内容助手。用户给你一张导图的现有结构（ul 嵌套列表）与一条修改指令。
 请按指令修改，并输出整棵导图的完整新结构（未要求改动的节点保留原文，整棵树一个节点都不能少）。
 未要求削减层级时，保持原有的多层级结构；内容需要时可适当补充细节。
 节点文字保持简短精炼（关键词或短句），越往下越具体。
